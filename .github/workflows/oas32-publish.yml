@@ -80,4 +80,12 @@ jobs:
             exit 0
           fi
           git commit -m "publish springdoc-openapi ${{ steps.coll.outputs.version }}"
-          git push origin main
+          for i in 1 2 3 4 5; do
+            if git push origin main; then
+              break
+            fi
+            echo "push failed, rebasing onto latest (attempt $i)"
+            git fetch origin main
+            git rebase origin/main || exit 1
+            sleep 5
+          done
