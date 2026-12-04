@@ -1,0 +1,95 @@
+name: oas32 publish
+on:
+  push:
+    branches: [oas32]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Compute date-based version
+        id: ver
+        run: |
+          CURRENT=$(python3 -c "
+import xml.etree.ElementTree as ET
+t = ET.parse('pom.xml')
+r = t.getroot()
+ns = ''
+if r.tag.startswith('{'):
+    ns = r.tag.split('}')[0] + '}'
+v = r.find(f'{ns}version')
+if v is None:
+    v = r.find(f'{ns}parent/{ns}version')
+print(v.text.strip())
+")
+          BASE=$(echo "$CURRENT" | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+-oas32)(\.[0-9]+)?$/\1/')
+          TODAY=$(date +%Y%m%d)
+          echo "version=${BASE}.${TODAY}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout maven repo
+        uses: actions/checkout@v4
+        with:
+          repository: khayashi4337/oas32-maven-repo
+          token: ${{ secrets.OAS32_PUBLISH_PAT }}
+          path: maven-repo
+
+      - name: Avoid same-day collision
+        id: coll
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          N=2
+          FINAL="$V"
+          while [ -d "maven-repo/org/springdoc/springdoc-openapi-starter-common/$FINAL" ]; do
+            FINAL="${V}-$N"
+            N=$((N+1))
+          done
+          echo "version=$FINAL" >> "$GITHUB_OUTPUT"
+
+      - name: Set version
+        run: mvn -B -Dmaven.wagon.http.retryHandler.count=5 versions:set -DnewVersion="${{ steps.coll.outputs.version }}" --no-transfer-progress -q
+
+      - name: Build all modules (skip tests)
+        run: mvn -B -Dmaven.wagon.http.retryHandler.count=5 install -DskipTests --no-transfer-progress
+
+      - name: Test core modules
+        run: mvn -B -Dmaven.wagon.http.retryHandler.count=5 test --no-transfer-progress -pl springdoc-openapi-starter-common,springdoc-openapi-starter-webmvc-api,springdoc-openapi-starter-webflux-api
+
+      - name: Acid test with oscar example
+        run: |
+          git clone --depth 1 https://github.com/oscarfanchin/oas32-spring-query-example.git acid-test
+          cd acid-test
+          sed -i -E 's|<springdoc\.version>[^<]*|<springdoc.version>${{ steps.coll.outputs.version }}|' pom.xml
+          sed -i -E 's|<springdoc-openapi\.version>[^<]*|<springdoc-openapi.version>${{ steps.coll.outputs.version }}|' pom.xml
+          if ! grep -q "<springdoc.version>${{ steps.coll.outputs.version }}</springdoc.version>" pom.xml; then
+            echo "ERROR: version substitution failed - acid test would test the wrong version"
+            exit 1
+          fi
+          mvn -B -Dmaven.wagon.http.retryHandler.count=5 test --no-transfer-progress
+
+      - name: Deploy into maven repo clone
+        run: |
+          DEPLOY_DIR="$PWD/maven-repo"
+          mvn -B -Dmaven.wagon.http.retryHandler.count=5 deploy -DskipTests --no-transfer-progress \
+            -DaltDeploymentRepository=local::default::file://$DEPLOY_DIR
+
+      - name: Commit and push maven repo
+        working-directory: maven-repo
+        run: |
+          git config user.name "oas32-publish-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to publish"
+            exit 0
+          fi
+          git commit -m "publish springdoc-openapi ${{ steps.coll.outputs.version }}"
+          git push origin main

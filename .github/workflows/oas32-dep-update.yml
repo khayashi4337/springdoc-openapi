@@ -1,0 +1,39 @@
+name: oas32 dependency update
+on:
+  repository_dispatch:
+    types: [dependency-updated]
+  workflow_dispatch:
+
+jobs:
+  update:
+    if: github.event_name == 'workflow_dispatch' || github.event.client_payload.dependency == 'swagger-core'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: oas32
+          token: ${{ secrets.OAS32_PUBLISH_PAT }}
+
+      - name: Resolve latest swagger-core version
+        id: dep
+        run: |
+          LATEST=$(curl -s "https://khayashi4337.github.io/oas32-maven-repo/io/swagger/core/v3/swagger-core/maven-metadata.xml" | grep -o '<latest>[^<]*' | sed 's/<latest>//')
+          CURRENT=$(grep -o '<swagger-api\.version>[^<]*' pom.xml | head -1 | sed -E 's/<swagger-api\.version>//')
+          echo "latest=$LATEST current=$CURRENT"
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+          echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
+
+      - name: Bump and push if changed
+        run: |
+          LATEST="${{ steps.dep.outputs.latest }}"
+          CURRENT="${{ steps.dep.outputs.current }}"
+          if [ -z "$LATEST" ] || [ "$LATEST" = "$CURRENT" ]; then
+            echo "no update needed"
+            exit 0
+          fi
+          sed -i "0,/<swagger-api\.version>[^<]*/s//<swagger-api.version>$LATEST/" pom.xml
+          git config user.name "oas32-publish-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pom.xml
+          git commit -m "chore: bump swagger-core to $LATEST"
+          git push origin oas32
