@@ -1468,7 +1468,11 @@ public abstract class AbstractOpenApiResource extends SpecFilter {
 				pathItemObject.options(operation);
 				break;
 			case QUERY:
-				pathItemObject.query(operation);
+				// QUERY is an OpenAPI 3.2 operation slot. Attach it only when 3.2 output is
+				// requested; for 3.0/3.1 the operation is intentionally not attached, which
+				// preserves the upstream behaviour for QUERY-only routes.
+				if (springDocConfigProperties.getSpecVersion() == SpecVersion.V32)
+					pathItemObject.query(operation);
 				break;
 			default:
 				// Do nothing here

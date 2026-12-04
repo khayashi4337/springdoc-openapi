@@ -166,7 +166,7 @@ public class ObjectMapperProvider extends ObjectMapperFactory {
 	 * @return a copy of the object mapper, sorting the properties and map entries
 	 */
 	public static ObjectMapper sortOutput(ObjectMapper objectMapper, SpringDocConfigProperties springDocConfigProperties) {
-		boolean openapi31 = OpenApiVersion.OPENAPI_3_1 == springDocConfigProperties.getApiDocs().getVersion();
+		boolean openapi31 = OpenApiVersion.OPENAPI_3_1 == springDocConfigProperties.getApiDocs().getVersion() || OpenApiVersion.OPENAPI_3_2 == springDocConfigProperties.getApiDocs().getVersion();
 		return objectMapper.rebuild()
 				.enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
 				.enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)

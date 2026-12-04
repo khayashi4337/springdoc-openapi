@@ -285,6 +285,7 @@ public class RouterFunctionData {
 			case "HEAD" -> requestMethod = RequestMethod.HEAD;
 			case "OPTIONS" -> requestMethod = RequestMethod.OPTIONS;
 			case "TRACE" -> requestMethod = RequestMethod.TRACE;
+			case "QUERY" -> requestMethod = RequestMethod.QUERY;
 			default ->
 					throw new IllegalStateException("Unexpected value: " + httpMethod.name());
 		}
