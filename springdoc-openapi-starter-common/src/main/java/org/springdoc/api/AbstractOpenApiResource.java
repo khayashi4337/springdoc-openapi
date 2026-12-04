@@ -1514,6 +1514,9 @@ public abstract class AbstractOpenApiResource extends SpecFilter {
 				case OPTIONS:
 					existingOperation = operationMap.get(HttpMethod.OPTIONS);
 					break;
+				case QUERY:
+					existingOperation = operationMap.get(HttpMethod.QUERY);
+					break;
 				default:
 					// Do nothing here
 					break;
