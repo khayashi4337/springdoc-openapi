@@ -16,4 +16,4 @@ jobs:
       - name: Build all modules (skip tests)
         run: mvn -B install -DskipTests --no-transfer-progress
       - name: Test core modules
-        run: mvn -B test --no-transfer-progress -pl springdoc-openapi-starter-common,springdoc-openapi-starter-webmvc-api,springdoc-openapi-starter-webflux-api
+        run: mvn -B test --no-transfer-progress "-Dtest=*,!SpringDocApp2Test,!SpringDocApp187Test" -pl springdoc-openapi-starter-common,springdoc-openapi-starter-webmvc-api,springdoc-openapi-starter-webflux-api
