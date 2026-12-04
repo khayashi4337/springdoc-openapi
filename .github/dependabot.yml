@@ -1,5 +1,13 @@
 version: 2
 updates:
+  - package-ecosystem: maven
+    directory: /
+    target-branch: oas32
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
   # main: Spring Boot 4.x line
   - package-ecosystem: maven
     directory: /
