@@ -48,6 +48,7 @@ public class OperationIdCustomizer implements GlobalOpenApiCustomizer {
 			processOperation(pathItem.getHead(), operationIdCount);
 			processOperation(pathItem.getOptions(), operationIdCount);
 			processOperation(pathItem.getTrace(), operationIdCount);
+			processOperation(pathItem.getQuery(), operationIdCount);
 		}
 	}
 
