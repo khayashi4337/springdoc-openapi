@@ -18,10 +18,12 @@ package org.springdoc.core.providers;
 
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.core.util.Json31;
+import io.swagger.v3.core.util.Json32;
 import io.swagger.v3.core.util.MapperCustomizer;
 import io.swagger.v3.core.util.ObjectMapperFactory;
 import io.swagger.v3.core.util.Yaml;
 import io.swagger.v3.core.util.Yaml31;
+import io.swagger.v3.core.util.Yaml32;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import org.springdoc.core.mixins.SchemaTypeMixin;
@@ -94,7 +96,7 @@ public class ObjectMapperProvider extends ObjectMapperFactory {
 	 */
 	public ObjectMapperProvider(SpringDocConfigProperties springDocConfigProperties) {
 		this.springDocConfigProperties = springDocConfigProperties;
-		if (springDocConfigProperties.getApiDocs().getVersion() == OpenApiVersion.OPENAPI_3_1) {
+		if (springDocConfigProperties.getApiDocs().getVersion() == OpenApiVersion.OPENAPI_3_1 || springDocConfigProperties.getApiDocs().getVersion() == OpenApiVersion.OPENAPI_3_2) {
 			if (springDocConfigProperties.isUseArbitrarySchemas()) {
 				System.setProperty(Schema.USE_ARBITRARY_SCHEMA_PROPERTY, "true");
 			}
@@ -113,7 +115,9 @@ public class ObjectMapperProvider extends ObjectMapperFactory {
 	public static ObjectMapper createJson(SpringDocConfigProperties springDocConfigProperties) {
 		OpenApiVersion openApiVersion = springDocConfigProperties.getApiDocs().getVersion();
 		ObjectMapper objectMapper;
-		if (openApiVersion == OpenApiVersion.OPENAPI_3_1)
+		if (openApiVersion == OpenApiVersion.OPENAPI_3_2)
+			objectMapper = ObjectMapperFactory.createJson32().rebuild().addMixIn(Schema.class, SchemaTypeMixin.class).build();
+		else if (openApiVersion == OpenApiVersion.OPENAPI_3_1)
 			objectMapper = ObjectMapperFactory.createJson31().rebuild().addMixIn(Schema.class, SchemaTypeMixin.class).build();
 		else
 			objectMapper = ObjectMapperFactory.createJson();
@@ -228,7 +232,11 @@ public class ObjectMapperProvider extends ObjectMapperFactory {
 		long currentGeneration = ObjectMapperFactory.generation();
 		if (currentGeneration == generation)
 			return;
-		if (springDocConfigProperties.getApiDocs().getVersion() == OpenApiVersion.OPENAPI_3_1) {
+		if (springDocConfigProperties.getApiDocs().getVersion() == OpenApiVersion.OPENAPI_3_2) {
+			jsonMapper = Json32.mapper().rebuild().addMixIn(Schema.class, SchemaTypeMixin.class).build();
+			yamlMapper = Yaml32.mapper();
+		}
+		else if (springDocConfigProperties.getApiDocs().getVersion() == OpenApiVersion.OPENAPI_3_1) {
 			jsonMapper = Json31.mapper().rebuild().addMixIn(Schema.class, SchemaTypeMixin.class).build();
 			yamlMapper = Yaml31.mapper();
 		}

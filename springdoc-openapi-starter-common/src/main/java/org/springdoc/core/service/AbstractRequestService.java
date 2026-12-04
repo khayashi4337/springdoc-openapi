@@ -410,7 +410,7 @@ public abstract class AbstractRequestService {
 					// Process: applyValidationsToSchema
 					applyBeanValidatorAnnotations(methodParameter, parameter, parameterAnnotations, parameterInfo.isParameterObject(), openAPI.getOpenapi());
 				}
-				else if (!RequestMethod.GET.equals(requestMethod) || OpenApiVersion.OPENAPI_3_1.getVersion().equals(openAPI.getOpenapi())) {
+				else if (!RequestMethod.GET.equals(requestMethod) || (OpenApiVersion.OPENAPI_3_1.getVersion().equals(openAPI.getOpenapi()) || OpenApiVersion.OPENAPI_3_2.getVersion().equals(openAPI.getOpenapi()))) {
 					if (operation.getRequestBody() != null)
 						requestBodyInfo.setRequestBody(operation.getRequestBody());
 					// Process: PropertyCustomizer
@@ -863,7 +863,7 @@ public abstract class AbstractRequestService {
 	private boolean isRequestBodyParam(RequestMethod requestMethod, ParameterInfo parameterInfo, String openApiVersion, MethodAttributes methodAttributes) {
 		MethodParameter methodParameter = parameterInfo.getMethodParameter();
 		DelegatingMethodParameter delegatingMethodParameter = (DelegatingMethodParameter) methodParameter;
-		boolean isBodyAllowed = !RequestMethod.GET.equals(requestMethod) || OpenApiVersion.OPENAPI_3_1.getVersion().equals(openApiVersion);
+		boolean isBodyAllowed = !RequestMethod.GET.equals(requestMethod) || (OpenApiVersion.OPENAPI_3_1.getVersion().equals(openApiVersion) || OpenApiVersion.OPENAPI_3_2.getVersion().equals(openApiVersion));
 
 		return (isBodyAllowed && (parameterInfo.getParameterModel() == null || parameterInfo.getParameterModel().getIn() == null) && !delegatingMethodParameter.isParameterObject())
 				&&

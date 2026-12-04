@@ -123,7 +123,7 @@ public class SpringDocSecurityOAuth2Customizer implements GlobalOpenApiCustomize
 	@Override
 	public void customise(OpenAPI openAPI) {
 		FilterChainProxy filterChainProxy = applicationContext.getBean(AbstractSecurityWebApplicationInitializer.DEFAULT_FILTER_NAME, FilterChainProxy.class);
-		boolean openapi31 = SpecVersion.V31 == openAPI.getSpecVersion();
+		boolean openapi31 = (SpecVersion.V31 == openAPI.getSpecVersion() || SpecVersion.V32 == openAPI.getSpecVersion());
 		for (SecurityFilterChain filterChain : filterChainProxy.getFilterChains()) {
 			getNimbusJwkSetEndpoint(openAPI, filterChain, openapi31);
 			getOAuth2AuthorizationServerMetadataEndpoint(openAPI, filterChain, openapi31);

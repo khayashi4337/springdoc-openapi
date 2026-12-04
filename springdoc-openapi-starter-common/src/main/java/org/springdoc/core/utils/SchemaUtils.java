@@ -260,7 +260,7 @@ public class SchemaUtils {
 		removeComposingConstraints(annotations).forEach(anno -> {
 			String annotationName = anno.annotationType().getSimpleName();
 			if (annotationName.equals(Positive.class.getSimpleName())) {
-				if (OpenApiVersion.OPENAPI_3_1.getVersion().equals(openapiVersion)) {
+				if ((OpenApiVersion.OPENAPI_3_1.getVersion().equals(openapiVersion) || OpenApiVersion.OPENAPI_3_2.getVersion().equals(openapiVersion))) {
 					schema.setExclusiveMinimumValue(BigDecimal.ZERO);
 				}
 				else {
@@ -275,7 +275,7 @@ public class SchemaUtils {
 				schema.setMaximum(BigDecimal.ZERO);
 			}
 			if (annotationName.equals(Negative.class.getSimpleName())) {
-				if (OpenApiVersion.OPENAPI_3_1.getVersion().equals(openapiVersion)) {
+				if ((OpenApiVersion.OPENAPI_3_1.getVersion().equals(openapiVersion) || OpenApiVersion.OPENAPI_3_2.getVersion().equals(openapiVersion))) {
 					schema.setExclusiveMaximumValue(BigDecimal.ZERO);
 				}
 				else {

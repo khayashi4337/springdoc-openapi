@@ -144,7 +144,7 @@ public class SpringDocDataRestUtils {
 				.forEach(stringPathItemEntry -> {
 					PathItem pathItem = stringPathItemEntry.getValue();
 					pathItem.readOperations().forEach(operation -> {
-						boolean openapi31 = SpecVersion.V31 == openAPI.getSpecVersion();
+						boolean openapi31 = (SpecVersion.V31 == openAPI.getSpecVersion() || SpecVersion.V32 == openAPI.getSpecVersion());
 						RequestBody requestBody = operation.getRequestBody();
 						updateRequestBody(openAPI, requestBody, openapi31);
 						ApiResponses apiResponses = operation.getResponses();

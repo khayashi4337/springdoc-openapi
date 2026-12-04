@@ -132,7 +132,7 @@ public class SpringDocAnnotationsUtils extends AnnotationsUtils {
 	public static Schema extractSchema(Components components, Type returnType, JsonView jsonView, Annotation[] annotations, SpecVersion specVersion) {
 		if (returnType == null) return null;
 		Schema schemaN = null;
-		boolean openapi31 = SpecVersion.V31 == specVersion;
+		boolean openapi31 = (SpecVersion.V31 == specVersion || SpecVersion.V32 == specVersion);
 		if (jsonView != null)
 			annotations = ArrayUtils.addAll(annotations, jsonView);
 

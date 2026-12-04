@@ -1113,6 +1113,8 @@ public class SpringDocConfigProperties {
 	 * @return the spec version
 	 */
 	public SpecVersion getSpecVersion() {
+		if (apiDocs.getVersion() == OpenApiVersion.OPENAPI_3_2)
+			return SpecVersion.V32;
 		if (apiDocs.getVersion() == OpenApiVersion.OPENAPI_3_1)
 			return SpecVersion.V31;
 		return SpecVersion.V30;
@@ -1124,7 +1126,10 @@ public class SpringDocConfigProperties {
 	 * @return the boolean
 	 */
 	public boolean isOpenapi31() {
-		if (apiDocs.getVersion() == OpenApiVersion.OPENAPI_3_1)
+		// OPENAPI_3_2 shares the 3.1-family schema semantics (JSON Schema 2020-12 lineage),
+		// so this returns true for 3.2 as well. Version-string/output differences are
+		// handled separately via getSpecVersion() and the OpenApiVersion enum.
+		if (apiDocs.getVersion() == OpenApiVersion.OPENAPI_3_1 || apiDocs.getVersion() == OpenApiVersion.OPENAPI_3_2)
 			return true;
 		return false;
 	}
@@ -1748,7 +1753,11 @@ public class SpringDocConfigProperties {
 			/**
 			 * Openapi 3.1.0 version.
 			 */
-			OPENAPI_3_1("3.1.0");
+			OPENAPI_3_1("3.1.0"),
+			/**
+			 * Openapi 3.2.0 version.
+			 */
+			OPENAPI_3_2("3.2.0");
 
 			/**
 			 * The Open api version.

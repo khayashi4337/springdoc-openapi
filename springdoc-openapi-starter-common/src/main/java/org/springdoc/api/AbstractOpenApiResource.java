@@ -400,7 +400,12 @@ public abstract class AbstractOpenApiResource extends SpecFilter {
 						.collect(Collectors.toMap(Entry::getKey, Entry::getValue, (a1, a2) -> a1));
 
 				Map<String, Object> findControllerAdvice = openAPIService.getControllerAdviceMap();
-				if (OpenApiVersion.OPENAPI_3_1 == springDocConfigProperties.getApiDocs().getVersion()) {
+				if (OpenApiVersion.OPENAPI_3_2 == springDocConfigProperties.getApiDocs().getVersion()) {
+					openAPI.openapi(OpenApiVersion.OPENAPI_3_2.getVersion());
+					openAPI.specVersion(SpecVersion.V32);
+					calculateWebhooks(openAPI, locale);
+				}
+				else if (OpenApiVersion.OPENAPI_3_1 == springDocConfigProperties.getApiDocs().getVersion()) {
 					openAPI.openapi(OpenApiVersion.OPENAPI_3_1.getVersion());
 					openAPI.specVersion(SpecVersion.V31);
 					calculateWebhooks(openAPI, locale);
@@ -1461,6 +1466,9 @@ public abstract class AbstractOpenApiResource extends SpecFilter {
 				break;
 			case OPTIONS:
 				pathItemObject.options(operation);
+				break;
+			case QUERY:
+				pathItemObject.query(operation);
 				break;
 			default:
 				// Do nothing here

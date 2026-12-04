@@ -167,7 +167,7 @@ public abstract class AbstractNullablePropertyCustomizer implements ModelConvert
 	private void markNullable(Schema<?> property, SpecVersion specVersion) {
 		if (isAnySchema(property))
 			return;
-		if (specVersion == SpecVersion.V31) {
+		if ((specVersion == SpecVersion.V31 || specVersion == SpecVersion.V32)) {
 			if (property.getOneOf() != null && !property.getOneOf().isEmpty()) {
 				boolean hasNullBranch = property.getOneOf().stream().anyMatch(schema -> NULL_TYPE.equals(schema.getType())
 						|| (schema.getTypes() != null && schema.getTypes().contains(NULL_TYPE)));
@@ -225,7 +225,7 @@ public abstract class AbstractNullablePropertyCustomizer implements ModelConvert
 		refSchema.set$ref(property.get$ref());
 		Schema<Object> wrapper = new Schema<>();
 		copySiblingMetadata(property, wrapper);
-		if (specVersion == SpecVersion.V31)
+		if ((specVersion == SpecVersion.V31 || specVersion == SpecVersion.V32))
 			wrapper.setOneOf(List.of(refSchema, nullSchema()));
 		else {
 			wrapper.setNullable(true);
